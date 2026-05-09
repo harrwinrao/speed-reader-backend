@@ -49,8 +49,10 @@ class ReadingSession(Base):
     passage_id = Column(Integer, ForeignKey("passages.id"))
     is_bionic = Column(Boolean)
     time_taken_seconds = Column(Float)
+    word_count = Column(Integer)
     wpm = Column(Float)
     comprehension_score = Column(Float)  # Percentage
+    effective_reading_rate = Column(Float) # WPM * (Score / 100)
 
     # Metadata
     browser = Column(String)

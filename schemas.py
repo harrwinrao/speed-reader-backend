@@ -72,6 +72,8 @@ class SessionResponse(BaseModel):
     id: int
     wpm: float
     comprehension_score: float
+    effective_reading_rate: float
+    word_count: int
 
     class Config:
         from_attributes = True

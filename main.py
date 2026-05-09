@@ -161,18 +161,19 @@ async def submit_session(session_in: SessionSubmit, db: AsyncSession = Depends(g
     wpm = passage.word_count / time_minutes if time_minutes > 0 else 0
 
     # 3. Grade Questions
-    correct_count = 0
-    total_questions = len(session_in.answers)
-
     # Pre-fetch all questions for this passage to grade safely
     q_result = await db.execute(select(Question).where(Question.passage_id == session_in.passage_id))
     questions_db = {q.id: q for q in q_result.scalars().all()}
+
+    correct_count = 0
+    total_questions = len(questions_db)
 
     reading_session = ReadingSession(
         user_id=session_in.user_id,
         passage_id=session_in.passage_id,
         is_bionic=session_in.is_bionic,
         time_taken_seconds=session_in.time_taken_seconds,
+        word_count=passage.word_count,
         wpm=wpm,
         browser=session_in.browser,
         screen_resolution=session_in.screen_resolution,
@@ -198,6 +199,7 @@ async def submit_session(session_in: SessionSubmit, db: AsyncSession = Depends(g
 
     comprehension_score = (correct_count / total_questions * 100) if total_questions > 0 else 0
     reading_session.comprehension_score = comprehension_score
+    reading_session.effective_reading_rate = wpm * (comprehension_score / 100.0)
 
     await db.commit()
     await db.refresh(reading_session)
